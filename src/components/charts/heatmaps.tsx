@@ -31,9 +31,9 @@ export function PairHeatmap({
                 style={{
                   backgroundColor:
                     alpha > 0
-                      ? `color-mix(in oklab, var(--foreground) ${Math.round(alpha * 100)}%, transparent)`
+                      ? `color-mix(in oklab, var(--primary) ${Math.round(alpha * 100)}%, transparent)`
                       : "var(--muted)",
-                  color: strong ? "var(--background)" : "var(--foreground)",
+                  color: strong ? "var(--primary-foreground)" : "var(--foreground)",
                 }}
               >
                 <span className="tnum text-[11px] font-semibold leading-none">
@@ -55,7 +55,7 @@ export function PairHeatmap({
               key={value}
               className="size-3 rounded-[3px] border border-border/60"
               style={{
-                backgroundColor: `color-mix(in oklab, var(--foreground) ${Math.round(value * 100)}%, transparent)`,
+                backgroundColor: `color-mix(in oklab, var(--primary) ${Math.round(value * 100)}%, transparent)`,
               }}
             />
           ))}
@@ -125,9 +125,11 @@ export function PositionHeatmap({
                     style={{
                       backgroundColor:
                         alpha > 0
-                          ? `color-mix(in oklab, var(--foreground) ${Math.round(alpha * 100)}%, transparent)`
+                          ? `color-mix(in oklab, var(--primary) ${Math.round(alpha * 100)}%, transparent)`
                           : "var(--muted)",
-                      color: strong ? "var(--background)" : "var(--foreground)",
+                      color: strong
+                        ? "var(--primary-foreground)"
+                        : "var(--foreground)",
                     }}
                   >
                     <span className="tnum text-[11px] font-medium">

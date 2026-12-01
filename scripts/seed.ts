@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { normalizeDatabaseUrl } from "../src/db";
 import { dataSources, lotteryTypes } from "../src/db/schema";
 import {
   DATA_SOURCE_SEEDS,
@@ -8,15 +9,16 @@ import {
 } from "../src/lib/lotteries";
 
 async function main() {
-  const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL (or DIRECT_URL) is required");
+  const url =
+    process.env.DATABASE_URL_UNPOOLED ??
+    process.env.DIRECT_URL ??
+    process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error("DATABASE_URL_UNPOOLED, DIRECT_URL, or DATABASE_URL is required");
+  }
 
   const pool = new Pool({
-    connectionString: url,
-    ssl:
-      url.includes("sslmode=require") || url.includes("neon.tech")
-        ? { rejectUnauthorized: false }
-        : undefined,
+    connectionString: normalizeDatabaseUrl(url),
   });
 
   const db = drizzle(pool);

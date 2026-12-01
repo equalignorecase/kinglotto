@@ -84,4 +84,19 @@ export {
   combination,
   type ConfidenceInterval,
 } from "./stats";
+export {
+  computeProbabilityModel,
+  type DigitProbabilityEntry,
+  type BinaryTransitionSummary,
+  type ProbabilityAnalysis,
+  type ProbabilityOptions,
+} from "./probability";
+export {
+  computeThisDrawCalculation,
+  estimateNextDrawDate,
+  type RunningDigitPick,
+  type RankedNumberPick,
+  type SelectedPrizeRanking,
+  type ThisDrawCalculation,
+} from "./thisDraw";
 export { sampleWarning, type DrawNumbers, type CountEntry } from "./types";

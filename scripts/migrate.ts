@@ -2,19 +2,19 @@ import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
+import { normalizeDatabaseUrl } from "../src/db";
 
 async function main() {
-  const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+  const url =
+    process.env.DATABASE_URL_UNPOOLED ??
+    process.env.DIRECT_URL ??
+    process.env.DATABASE_URL;
   if (!url) {
-    throw new Error("DATABASE_URL (or DIRECT_URL) is required");
+    throw new Error("DATABASE_URL_UNPOOLED, DIRECT_URL, or DATABASE_URL is required");
   }
 
   const pool = new Pool({
-    connectionString: url,
-    ssl:
-      url.includes("sslmode=require") || url.includes("neon.tech")
-        ? { rejectUnauthorized: false }
-        : undefined,
+    connectionString: normalizeDatabaseUrl(url),
   });
 
   try {

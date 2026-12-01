@@ -63,7 +63,7 @@ export function todayInBangkok(): string {
 }
 
 export function addDaysIso(isoDate: string, days: number): string {
-  const date = parseISO(isoDate);
+  const date = new Date(`${isoDate}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }

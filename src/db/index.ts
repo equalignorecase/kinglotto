@@ -22,22 +22,31 @@ export function isDatabaseConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim());
 }
 
+export function normalizeDatabaseUrl(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    const sslmode = parsed.searchParams.get("sslmode");
+    if (sslmode === "require" || sslmode === "prefer" || sslmode === "verify-ca") {
+      parsed.searchParams.set("sslmode", "verify-full");
+    }
+    return parsed.toString();
+  } catch {
+    return rawUrl;
+  }
+}
+
 export function getDb(): Db {
   if (!isDatabaseConfigured()) {
     throw new DatabaseNotConfiguredError();
   }
 
   if (!globalForDb.kinglottoDb) {
+    const connectionString = normalizeDatabaseUrl(process.env.DATABASE_URL!);
     const pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString,
       max: process.env.NODE_ENV === "production" ? 5 : 10,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
-      ssl:
-        process.env.DATABASE_URL?.includes("sslmode=require") ||
-        process.env.DATABASE_URL?.includes("neon.tech")
-          ? { rejectUnauthorized: false }
-          : undefined,
     });
 
     pool.on("error", (error) => {

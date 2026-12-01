@@ -40,7 +40,7 @@ export function LatestDrawCard({ draw }: { draw: DrawRecord }) {
       </CardHeader>
       <CardContent className="space-y-4">
         {primary ? (
-          <div className="space-y-2 rounded-lg border border-border/70 bg-muted/25 p-3">
+          <div className="space-y-2 rounded-xl border border-border/80 bg-muted/35 p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-medium text-muted-foreground">
                 {primary.nameTh}

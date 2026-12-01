@@ -21,7 +21,7 @@ export function NumberBoxes({
         <span
           key={`${digit}-${index}`}
           className={cn(
-            "tnum inline-flex items-center justify-center border border-border bg-background font-semibold leading-none",
+            "tnum inline-flex items-center justify-center border border-border/90 bg-background font-semibold leading-none text-foreground",
             sizeClasses[size],
           )}
         >
@@ -52,7 +52,7 @@ export function NumberChips({
         <span
           key={number}
           className={cn(
-            "tnum inline-flex items-center rounded border border-border bg-muted/40 px-1.5 py-0.5 font-medium leading-5",
+            "tnum inline-flex items-center rounded-md border border-border/80 bg-muted/50 px-2 py-0.5 font-semibold leading-5 text-foreground",
             size === "sm" ? "text-[11px]" : "text-xs",
           )}
         >

@@ -212,8 +212,21 @@ export const gloProvider: LotteryProvider = {
       throw new Error(`Invalid date range: ${from} → ${to}`);
     }
 
-    const delayMs = options.delayMs ?? 300;
+    const delayMs = options.delayMs ?? 120;
     const draws: NormalizedDraw[] = [];
+    // Thai Government Lottery draws occur around the 1st and 16th of each month
+    // (shifted by 1–2 days on public holidays such as Jan 17, May 2, Dec 30).
+    const CANDIDATE_DAYS = new Set([
+      "01",
+      "02",
+      "14",
+      "15",
+      "16",
+      "17",
+      "29",
+      "30",
+      "31",
+    ]);
 
     for (const date of eachDate(from, to)) {
       if (options.signal?.aborted) {
@@ -221,6 +234,7 @@ export const gloProvider: LotteryProvider = {
       }
 
       const [year, month, day] = date.split("-");
+      if (!day || !CANDIDATE_DAYS.has(day)) continue;
       const raw = await fetchJson(
         GLO_BY_DATE_URL,
         {

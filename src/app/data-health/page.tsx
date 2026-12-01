@@ -11,6 +11,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { SyncNowButton } from "@/components/sync-now-button";
 import { StatCard } from "@/components/stat-card";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -95,11 +96,14 @@ export default async function DataHealthPage() {
         title="สุขภาพข้อมูล"
         description="ตรวจสอบความครบถ้วน ช่วงข้อมูลที่อาจขาด ความขัดแย้งระหว่างแหล่งข้อมูล และประวัติการซิงก์จาก API จริง"
         actions={
-          <Button asChild variant="outline" size="sm">
-            <Link href="/data-health">
-              <RefreshCw className="size-4" /> ตรวจสอบใหม่
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <SyncNowButton variant="default" />
+            <Button asChild variant="outline" size="sm">
+              <Link href="/data-health">
+                <RefreshCw className="size-4" /> รีเฟรชหน้า
+              </Link>
+            </Button>
+          </div>
         }
       />
 
