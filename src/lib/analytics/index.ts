@@ -99,4 +99,9 @@ export {
   type SelectedPrizeRanking,
   type ThisDrawCalculation,
 } from "./thisDraw";
+export {
+  computeReplayHistory,
+  type ReplayDrawEntry,
+  type ReplayHistorySummary,
+} from "./replay";
 export { sampleWarning, type DrawNumbers, type CountEntry } from "./types";

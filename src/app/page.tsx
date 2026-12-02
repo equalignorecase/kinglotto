@@ -6,6 +6,7 @@ import { QuickAnalyzerControls } from "@/components/analyzer/quick-analyzer-cont
 import { AnalyzerTabs } from "@/components/analyzer/analyzer-tabs";
 import { CandidatePicker } from "@/components/analyzer/candidate-picker";
 import { ThisDrawSheet } from "@/components/analyzer/this-draw-sheet";
+import { ReplayHistoryPanel } from "@/components/analyzer/replay-history-panel";
 import { SyncNowButton } from "@/components/sync-now-button";
 import { NumberChips } from "@/components/draw/number-display";
 import { StatusBadge } from "@/components/status-badge";
@@ -31,6 +32,7 @@ import {
   computeMissing,
   computeOddEven,
   computeProbabilityModel,
+  computeReplayHistory,
   computeThisDrawCalculation,
   type DrawNumbers,
   type HotColdEntry,
@@ -218,24 +220,37 @@ export default async function AnalyzeThisDrawPage({
   const windowOpt = quickWindow.latest ? { latest: quickWindow.latest } : {};
 
   const result = await loadData(async () => {
-    const [latestAll, summary, series, twoSeriesRaw, threeSeriesRaw] =
+    const [latestAll, summary, allTwoDigitSeries, allThreeDigitSeries, selectedSeriesRaw] =
       await Promise.all([
         getLatestDraws(),
         getDatasetSummary(lotterySlug),
-        getPrizeSeries(lotterySlug, prizeSlug, windowOpt),
-        prizeSlug === "last-two-digit"
+        getPrizeSeries(lotterySlug, "last-two-digit", {}),
+        getPrizeSeries(lotterySlug, "last-three-digit", {}),
+        prizeSlug === "last-two-digit" || prizeSlug === "last-three-digit"
           ? Promise.resolve(null)
-          : getPrizeSeries(lotterySlug, "last-two-digit", windowOpt),
-        prizeSlug === "last-three-digit"
-          ? Promise.resolve(null)
-          : getPrizeSeries(lotterySlug, "last-three-digit", windowOpt),
+          : getPrizeSeries(lotterySlug, prizeSlug, windowOpt),
       ]);
+
+    const sliceWindow = (items: DrawNumbers[]) =>
+      quickWindow.latest ? items.slice(-quickWindow.latest) : items;
+
+    const twoDigitSeries = sliceWindow(allTwoDigitSeries);
+    const threeDigitSeries = sliceWindow(allThreeDigitSeries);
+    const series =
+      prizeSlug === "last-two-digit"
+        ? twoDigitSeries
+        : prizeSlug === "last-three-digit"
+          ? threeDigitSeries
+          : (selectedSeriesRaw ?? []);
+
     return {
       latestAll,
       summary,
       series,
-      twoDigitSeries: twoSeriesRaw ?? series,
-      threeDigitSeries: threeSeriesRaw ?? series,
+      twoDigitSeries,
+      threeDigitSeries,
+      allTwoDigitSeries,
+      allThreeDigitSeries,
     };
   });
 
@@ -251,8 +266,15 @@ export default async function AnalyzeThisDrawPage({
     );
   }
 
-  const { latestAll, summary, series, twoDigitSeries, threeDigitSeries } =
-    result.data;
+  const {
+    latestAll,
+    summary,
+    series,
+    twoDigitSeries,
+    threeDigitSeries,
+    allTwoDigitSeries,
+    allThreeDigitSeries,
+  } = result.data;
   const latestDraw = latestAll.find((d) => d.lotterySlug === lotterySlug);
 
   if (!summary || summary.drawCount === 0 || series.length === 0) {
@@ -311,6 +333,16 @@ export default async function AnalyzeThisDrawPage({
     twoDigitSeries,
     threeDigitSeries,
     threeDigitPicksPerDraw: threePrizeDef?.picksPerDraw ?? 1,
+    alpha: 5,
+  });
+  const replayHistory = computeReplayHistory({
+    lotterySlug,
+    lotteryNameTh: lotteryDef.shortNameTh,
+    allTwoDigitSeries,
+    allThreeDigitSeries,
+    threeDigitPicksPerDraw: threePrizeDef?.picksPerDraw ?? 1,
+    windowSize: quickWindow.latest ?? null,
+    evalCount: 15,
     alpha: 5,
   });
 
@@ -917,9 +949,10 @@ export default async function AnalyzeThisDrawPage({
         </Card>
       ) : null}
 
-      {/* 5 Calm Minimal Analysis Tabs — default to This Draw Calculation */}
+      {/* 6 Calm Minimal Analysis Tabs — default to This Draw Calculation */}
       <AnalyzerTabs
         thisDrawPanel={<ThisDrawSheet data={thisDrawData} />}
+        replayPanel={<ReplayHistoryPanel data={replayHistory} />}
         picksPanel={<CandidatePicker context={candidateContext} />}
         hotColdPanel={hotColdPanel}
         patternsPanel={patternsPanel}

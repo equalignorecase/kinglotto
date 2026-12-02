@@ -18,14 +18,14 @@ import {
 } from "@/lib/sync";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 300;
+export const maxDuration = 60;
 
-export async function POST(request: NextRequest) {
+async function handleSyncRequest(request: NextRequest, body: unknown) {
   const expected = configuredSyncSecret();
   if (!expected) {
     return apiError(
       "sync_disabled",
-      "ยังไม่ได้ตั้งค่า SYNC_SECRET จึงปิดการซิงก์ผ่าน API",
+      "ยังไม่ได้ตั้งค่า SYNC_SECRET หรือ CRON_SECRET จึงปิดการซิงก์ผ่าน API",
       503,
     );
   }
@@ -41,16 +41,6 @@ export async function POST(request: NextRequest) {
       "เรียกซิงก์บ่อยเกินไป กรุณาลองใหม่ภายหลัง",
       429,
     );
-  }
-
-  let body: unknown = {};
-  const raw = await request.text();
-  if (raw.trim().length > 0) {
-    try {
-      body = JSON.parse(raw);
-    } catch {
-      return apiError("invalid_json", "รูปแบบ JSON ไม่ถูกต้อง", 400);
-    }
   }
 
   const parsed = syncBodySchema.safeParse(body);
@@ -97,4 +87,25 @@ export async function POST(request: NextRequest) {
   } finally {
     await lock.release();
   }
+}
+
+/** Vercel Cron invokes GET with `Authorization: Bearer <CRON_SECRET>`. */
+export async function GET(request: NextRequest) {
+  const lottery = request.nextUrl.searchParams.get("lottery") ?? undefined;
+  const fillGapsParam = request.nextUrl.searchParams.get("fillGaps");
+  const fillGaps = fillGapsParam === "false" ? false : true;
+  return handleSyncRequest(request, { lottery, fillGaps });
+}
+
+export async function POST(request: NextRequest) {
+  let body: unknown = {};
+  const raw = await request.text();
+  if (raw.trim().length > 0) {
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return apiError("invalid_json", "รูปแบบ JSON ไม่ถูกต้อง", 400);
+    }
+  }
+  return handleSyncRequest(request, body);
 }

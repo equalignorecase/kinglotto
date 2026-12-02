@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 export type AnalyzerTabKey =
   | "this-draw"
+  | "replay"
   | "picks"
   | "hot-cold"
   | "patterns"
@@ -12,6 +13,7 @@ export type AnalyzerTabKey =
 
 const TABS: Array<{ key: AnalyzerTabKey; label: string }> = [
   { key: "this-draw", label: "คำนวณงวดนี้" },
+  { key: "replay", label: "ประวัติคำนวณย้อนหลัง" },
   { key: "picks", label: "สุ่ม / ปรับแต่งชุดเลข" },
   { key: "hot-cold", label: "เลขร้อน · เย็น · หายนาน" },
   { key: "patterns", label: "คู่–คี่ & รูปแบบ" },
@@ -20,12 +22,14 @@ const TABS: Array<{ key: AnalyzerTabKey; label: string }> = [
 
 export function AnalyzerTabs({
   thisDrawPanel,
+  replayPanel,
   picksPanel,
   hotColdPanel,
   patternsPanel,
   probabilityPanel,
 }: {
   thisDrawPanel: React.ReactNode;
+  replayPanel: React.ReactNode;
   picksPanel: React.ReactNode;
   hotColdPanel: React.ReactNode;
   patternsPanel: React.ReactNode;
@@ -68,13 +72,15 @@ export function AnalyzerTabs({
       <div role="tabpanel">
         {active === "this-draw"
           ? thisDrawPanel
-          : active === "picks"
-            ? picksPanel
-            : active === "hot-cold"
-              ? hotColdPanel
-              : active === "patterns"
-                ? patternsPanel
-                : probabilityPanel}
+          : active === "replay"
+            ? replayPanel
+            : active === "picks"
+              ? picksPanel
+              : active === "hot-cold"
+                ? hotColdPanel
+                : active === "patterns"
+                  ? patternsPanel
+                  : probabilityPanel}
       </div>
     </div>
   );

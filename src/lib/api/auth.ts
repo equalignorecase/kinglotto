@@ -20,5 +20,9 @@ export function readBearerSecret(request: Request): string | null {
 }
 
 export function configuredSyncSecret(): string | null {
-  return process.env.SYNC_SECRET?.trim() || null;
+  return (
+    process.env.SYNC_SECRET?.trim() ||
+    process.env.CRON_SECRET?.trim() ||
+    null
+  );
 }
